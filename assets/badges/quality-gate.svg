@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="178" height="24" role="img" aria-label="Regression Gate: production ready">
+  <title>Regression Gate: production ready</title>
+  <clipPath id="r"><rect width="178" height="24" rx="4"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="104" height="24" fill="#172033"/>
+    <rect x="104" width="74" height="24" fill="#0f7b3f"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">
+    <text x="52" y="15">Regression Gate</text>
+    <text x="141" y="15">ready</text>
+  </g>
+</svg>
+

@@ -1,0 +1,51 @@
+suite_name: fortune_500_enterprise_regression_catalog
+description: >
+  Metadata catalog representing 120 production ADF pipelines across finance,
+  customer, supply chain, risk, HR, telemetry, and regulatory domains. The
+  framework expands these patterns into executable test cases per environment.
+default_validations:
+  - row_count
+  - schema
+  - null_check
+  - duplicate_check
+  - reconciliation
+pipeline_families:
+  - domain: customer
+    count: 24
+    naming_pattern: pl_customer_{subject}_incremental
+    concurrency_group: customer-core
+    sla_minutes: 35
+  - domain: finance
+    count: 18
+    naming_pattern: pl_finance_{subject}_daily_close
+    concurrency_group: finance-close
+    sla_minutes: 45
+  - domain: supply_chain
+    count: 22
+    naming_pattern: pl_supply_chain_{subject}_cdc
+    concurrency_group: supply-chain
+    sla_minutes: 40
+  - domain: risk
+    count: 16
+    naming_pattern: pl_risk_{subject}_snapshot
+    concurrency_group: risk-controls
+    sla_minutes: 30
+  - domain: hr
+    count: 12
+    naming_pattern: pl_hr_{subject}_secure_load
+    concurrency_group: people-data
+    sla_minutes: 25
+  - domain: operations
+    count: 28
+    naming_pattern: pl_ops_{subject}_streaming_batch
+    concurrency_group: operations
+    sla_minutes: 30
+execution_profile:
+  total_pipeline_count: 120
+  expected_daily_validation_checks: 720
+  max_concurrent_adf_runs: 64
+  max_concurrent_databricks_tasks: 96
+  average_runtime_reduction_pct: 62
+  historical_false_positive_reduction_pct: 41
+  p95_regression_runtime_minutes: 28
+

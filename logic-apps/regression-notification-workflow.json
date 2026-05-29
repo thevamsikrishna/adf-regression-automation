@@ -1,0 +1,39 @@
+{
+  "definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "1.0.0.0",
+    "triggers": {
+      "manual": {
+        "type": "Request",
+        "kind": "Http",
+        "inputs": {
+          "schema": {
+            "type": "object",
+            "properties": {
+              "runId": { "type": "string" },
+              "environment": { "type": "string" },
+              "status": { "type": "string" },
+              "passRate": { "type": "number" },
+              "reportUrl": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "Send_regression_summary_email": {
+        "type": "ApiConnection",
+        "inputs": {
+          "method": "post",
+          "path": "/v2/Mail",
+          "body": {
+            "To": "data-platform-regression@contoso.com",
+            "Subject": "ADF Regression @{triggerBody()?['status']} - @{triggerBody()?['environment']}",
+            "Body": "Run @{triggerBody()?['runId']} completed with @{triggerBody()?['passRate']}% pass rate. Report: @{triggerBody()?['reportUrl']}"
+          }
+        }
+      }
+    }
+  }
+}
+

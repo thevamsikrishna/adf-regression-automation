@@ -1,0 +1,18 @@
+environment: prod
+azure:
+  subscription_id: "11111111-1111-1111-1111-111111111111"
+  resource_group: "rg-data-platform-prod"
+  data_factory_name: "adf-enterprise-regression-prod"
+  databricks_workspace_url: "https://adb-prod.azuredatabricks.net"
+  key_vault_name: "kv-adf-regression-prod"
+audit:
+  sql_server: "sql-adf-audit-prod.database.windows.net"
+  database: "sqldb-adf-audit-prod"
+execution:
+  max_parallel_pipelines: 64
+  retry_attempts: 3
+  retry_backoff_seconds: 45
+notifications:
+  logic_app_callback_url_secret: "logic-app-regression-alert-url"
+  distribution_list: "data-platform-regression@contoso.com"
+

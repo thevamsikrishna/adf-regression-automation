@@ -1,0 +1,79 @@
+{
+  "suite_name": "customer_360_regression",
+  "owner": "enterprise-data-platform",
+  "sla_minutes": 35,
+  "test_cases": [
+    {
+      "test_case_id": "C360-001",
+      "pipeline_name": "pl_ingest_customer_profile",
+      "business_domain": "customer",
+      "adf_pipeline": "pl_ingest_customer_profile",
+      "databricks_job_id": "781223004001",
+      "environment": "prod",
+      "concurrency_group": "customer-core",
+      "timeout_minutes": 30,
+      "max_retries": 2,
+      "parameters": {
+        "load_date": "${{ github.event.inputs.load_date }}",
+        "watermark_column": "updated_at"
+      },
+      "source": {
+        "name": "crm_customer_profile",
+        "format": "delta",
+        "database": "bronze_crm",
+        "table": "customer_profile",
+        "key_columns": ["customer_id"]
+      },
+      "target": {
+        "name": "curated_customer_profile",
+        "format": "delta",
+        "database": "silver_customer",
+        "table": "dim_customer_profile",
+        "key_columns": ["customer_id"]
+      },
+      "validations": [
+        {
+          "name": "source_target_row_count",
+          "type": "row_count",
+          "severity": "critical",
+          "tolerance_pct": 0.05
+        },
+        {
+          "name": "target_schema_contract",
+          "type": "schema",
+          "severity": "critical",
+          "expected_schema": {
+            "customer_id": "string",
+            "customer_status": "string",
+            "email_hash": "string",
+            "effective_start_date": "date",
+            "effective_end_date": "date",
+            "is_current": "boolean"
+          }
+        },
+        {
+          "name": "mandatory_customer_fields",
+          "type": "null_check",
+          "severity": "high",
+          "columns": ["customer_id", "customer_status", "effective_start_date"]
+        },
+        {
+          "name": "customer_key_uniqueness",
+          "type": "duplicate_check",
+          "severity": "critical",
+          "columns": ["customer_id", "effective_start_date"]
+        },
+        {
+          "name": "customer_attribute_reconciliation",
+          "type": "reconciliation",
+          "severity": "critical",
+          "columns": ["customer_id"],
+          "parameters": {
+            "compare_columns": ["customer_status", "email_hash", "is_current"]
+          }
+        }
+      ]
+    }
+  ]
+}
+

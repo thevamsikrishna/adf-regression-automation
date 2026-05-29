@@ -1,0 +1,69 @@
+{
+  "name": "pl_execute_regression_suite",
+  "properties": {
+    "description": "Orchestrates ADF pipeline regression execution and submits Databricks validation.",
+    "parameters": {
+      "run_id": { "type": "string" },
+      "environment": { "type": "string" },
+      "load_date": { "type": "string" },
+      "pipeline_batch": { "type": "array" }
+    },
+    "activities": [
+      {
+        "name": "ForEach_Enterprise_Pipeline",
+        "type": "ForEach",
+        "typeProperties": {
+          "isSequential": false,
+          "batchCount": 50,
+          "items": { "value": "@pipeline().parameters.pipeline_batch", "type": "Expression" },
+          "activities": [
+            {
+              "name": "Execute_ADF_Pipeline",
+              "type": "ExecutePipeline",
+              "typeProperties": {
+                "pipeline": {
+                  "referenceName": "@item().pipeline_name",
+                  "type": "PipelineReference"
+                },
+                "waitOnCompletion": true,
+                "parameters": {
+                  "load_date": "@pipeline().parameters.load_date",
+                  "run_id": "@pipeline().parameters.run_id"
+                }
+              },
+              "policy": {
+                "timeout": "0.01:00:00",
+                "retry": 2,
+                "retryIntervalInSeconds": 60
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "Run_Databricks_Validation",
+        "type": "DatabricksNotebook",
+        "dependsOn": [
+          {
+            "activity": "ForEach_Enterprise_Pipeline",
+            "dependencyConditions": ["Succeeded"]
+          }
+        ],
+        "typeProperties": {
+          "notebookPath": "/Repos/data-platform/adf-regression-automation/databricks/notebooks/execute_regression",
+          "baseParameters": {
+            "run_id": "@pipeline().parameters.run_id",
+            "environment": "@pipeline().parameters.environment",
+            "config_path": "configs/pipelines"
+          }
+        },
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 120
+        }
+      }
+    ]
+  }
+}
+
